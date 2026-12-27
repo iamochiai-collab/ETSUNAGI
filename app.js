@@ -361,13 +361,13 @@ function chainRevealHTML(ch, step, who, title){
     // 間にぬけた人（おやすみ）
     const skipped=E.slice(R[k-1]!=null?R[k-1]+1:0,i).filter(x=>x&&x.skip).map(x=>who(x.by).name);
     html+=`${skipped.length?`<p class="skipnote">（${esc(skipped.join("・"))}さんはおやすみ）</p>`:""}
-    <div class="card rcard ${focus?"focus":""}" ${focus?`id="rfocus"`:""}>
+    <div class="card rcard ${focus?"focus":""} ${focus&&step%2===1?"new":""}" ${focus?`id="rfocus"`:""}>
       <div class="rby">${avaHTML(w.p,"sm")}<b>${esc(w.name)}</b>さんの絵<span class="no">${k+1}まいめ</span></div>
       ${picHTML(e.img)}
       ${nx?`<div class="readby">${avaHTML(nw.p,"sm")}<b>${esc(nw.name)}</b>さんには <span class="gw">「${esc(nx.guess)}」</span> に見えた</div>`:
-        `<div class="readby last">さいごの絵！ なんの絵かな？ みんなで当ててみて</div>`}
-      ${truth?`<div class="truth">ほんとうは <b>「${esc(e.word)}」</b></div>
-        ${lk?`<div class="lres ${lk.kind}">${LINKTXT[lk.kind][0]}${lk.kind==="miss"?`<small>「${esc(e.word)}」の「${esc(lastKana(e.word))}」→「${esc(nx.word)}」</small>`:lk.kind==="safe"?`<small>読みはちがったけど「${esc(lastKana(e.word))}」でつながった</small>`:""}${LINKTXT[lk.kind][1]?`<em>${esc(w.name)}・${esc(nw.name)} ${LINKTXT[lk.kind][1]}</em>`:""}</div>`:""}`:""}
+        (truth?"":`<div class="readby last">さいごの絵！ なんの絵かな？ みんなで当ててみて</div>`)}
+      ${truth?`<div class="truth ${focus?"new":""}">ほんとうは <b>「${esc(e.word)}」</b></div>
+        ${lk?`<div class="lres ${lk.kind} ${focus?"new":""}">${LINKTXT[lk.kind][0]}${lk.kind==="miss"?`<small>「${esc(e.word)}」の「${esc(lastKana(e.word))}」→「${esc(nx.word)}」</small>`:lk.kind==="safe"?`<small>読みはちがったけど「${esc(lastKana(e.word))}」でつながった</small>`:""}${LINKTXT[lk.kind][1]?`<em>${esc(w.name)}・${esc(nw.name)} ${LINKTXT[lk.kind][1]}</em>`:""}</div>`:""}`:""}
     </div>`;
   });
   if(done) html+=chainSumHTML(ch, who);
