@@ -420,7 +420,7 @@ function awardsHTML(chains, who){
 // chains の中から、pid が描いたものを回の順に
 function entriesOf(chains, pid){
   const out=[];
-  chains.forEach(ch=>{ const L=chainLinks(ch); (ch.entries||[]).forEach((e,r)=>{ if(e && !e.skip && e.by===pid){ const lk=L.find(l=>l.from===r); out.push({r,guess:e.guess,word:e.word,img:e.img,kind:lk?lk.kind:null}); } }); });
+  chains.forEach(ch=>{ const L=chainLinks(ch); (ch.entries||[]).forEach((e,r)=>{ if(e && !e.skip && e.by===pid){ const lk=L.find(l=>l.from===r); out.push({r,guess:e.guess,start:ch.start,word:e.word,img:e.img,kind:lk?lk.kind:null}); } }); });
   return out.sort((a,b)=>a.r-b.r);
 }
 const BEADTAG = {exact:"ぴったり",safe:"セーフ",miss:"✕"};
@@ -428,7 +428,7 @@ function beadsHTML(list, opt){
   opt=opt||{};
   if(!list.length) return "";
   return `<div class="beads">${list.map((b,k)=>`${k?`<i class="str"></i>`:""}<div class="bead ${opt.newest&&k===list.length-1?"now":""}">
-      <div class="saw">${b.guess?`👀「${esc(b.guess)}」`:"はじまり"}</div>
+      <div class="saw">${b.guess?`👀「${esc(b.guess)}」`:`はじまり「${esc(b.start||"")}」`}</div>
       <div class="ball">${b.img?`<img src="${esc(b.img)}" alt="絵">`:`<span>？</span>`}${opt.marks&&b.kind?`<em class="${b.kind}">${BEADTAG[b.kind]}</em>`:""}</div>
       <div class="bw">「${esc(b.word)}」</div>
     </div>`).join("")}</div>`;
