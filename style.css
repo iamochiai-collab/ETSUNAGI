@@ -326,3 +326,4 @@ table.sc tr.lead td{color:var(--sea-dark)}
 .card .csum{box-shadow:none;padding:10px 0;border-bottom:1.5px dashed var(--line);border-radius:0;margin:0}
 .card .csum:last-child{border-bottom:none}
 .aw.big b{font-family:"Dela Gothic One";font-size:28px}
+.lres .stamp{display:block;width:72px;height:72px;object-fit:contain;margin:0 auto 2px}

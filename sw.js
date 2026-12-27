@@ -1,10 +1,10 @@
 // ===== オフライン用（電波がなくても「1台を回して遊ぶ」が使えるように）=====
 // ネットがあるときは毎回あたらしいファイルを取りにいき、取れないときだけ保存しておいたものを使います。
-const CACHE = "etsunagi-v4";
+const CACHE = "etsunagi-v5";
 // まだ無い絵（あとから入れる予定のもの）も書いてあります。無いものは飛ばします。
 const FILES = [
   "./", "index.html", "style.css", "app.js", "art.js", "firebase-config.js", "manifest.json",
-  "img/logo.png", "img/hero.png", "img/online.png", "img/pass.png", 
+  "img/logo.png", "img/hero.png", "img/online.png", "img/pass.png", "img/stamp.png",
   "img/favicon.png", "img/icon-192.png", "img/icon-512.png", "img/apple-touch-icon.png",
   "img/av/av-01.png",
   "img/av/av-02.png",
