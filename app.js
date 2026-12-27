@@ -166,7 +166,7 @@ const PAD = 600;      // 描くときの大きさ
 const OUT = 360;      // 保存する絵の大きさ
 const Pen = { c: store.get("pen","#222222"), s: store.get("size",13), er:false };
 function padHTML(){
-  return `<div class="padwrap"><canvas id="pad" class="pad" width="${PAD}" height="${PAD}"></canvas></div>
+  return `<div class="padwrap"><canvas id="pad" class="pad" width="${PAD}" height="${PAD}" role="img" aria-label="お絵かきするところ"></canvas></div>
   <div class="tools">
     <div class="pens">${PENS.map(c=>`<button class="pen ${!Pen.er&&Pen.c===c?"on":""}" data-pen="${c}" style="--pc:${c}" aria-label="色"></button>`).join("")}
       <button class="pen er ${Pen.er?"on":""}" data-er="1" aria-label="けしゴム">けす</button></div>
