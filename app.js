@@ -416,6 +416,30 @@ function awardsHTML(chains, who){
     ${aw.map(([k,t,d,n])=>{ const w=who(k); return `<div class="aw">${avaHTML(w.p)}<div><small>${t}</small><b>${esc(w.name)}</b><span class="muted">${d} ${n}</span></div></div>`; }).join("")}
   </div>`;
 }
+// ---- じぶんのつなぎ（その人が見たもの・描いたものを、数珠つなぎで）----
+// chains の中から、pid が描いたものを回の順に
+function entriesOf(chains, pid){
+  const out=[];
+  chains.forEach(ch=>{ const L=chainLinks(ch); (ch.entries||[]).forEach((e,r)=>{ if(e && !e.skip && e.by===pid){ const lk=L.find(l=>l.from===r); out.push({r,guess:e.guess,word:e.word,img:e.img,kind:lk?lk.kind:null}); } }); });
+  return out.sort((a,b)=>a.r-b.r);
+}
+const BEADTAG = {exact:"ぴったり",safe:"セーフ",miss:"✕"};
+function beadsHTML(list, opt){
+  opt=opt||{};
+  if(!list.length) return "";
+  return `<div class="beads">${list.map((b,k)=>`${k?`<i class="str"></i>`:""}<div class="bead ${opt.newest&&k===list.length-1?"now":""}">
+      <div class="saw">${b.guess?`👀「${esc(b.guess)}」`:"はじまり"}</div>
+      <div class="ball">${b.img?`<img src="${esc(b.img)}" alt="絵">`:`<span>？</span>`}${opt.marks&&b.kind?`<em class="${b.kind}">${BEADTAG[b.kind]}</em>`:""}</div>
+      <div class="bw">「${esc(b.word)}」</div>
+    </div>`).join("")}</div>`;
+}
+// 最終結果：みんなの（あなたが先頭）
+function myBeadsHTML(chains, ids, who, me){
+  const ord=me&&ids.includes(me)?[me].concat(ids.filter(k=>k!==me)):ids;
+  const rows=ord.map(k=>{ const l=entriesOf(chains,k); if(!l.length) return ""; const w=who(k);
+    return `<div class="brow ${k===me?"me":""}"><div class="bname">${avaHTML(w.p,"sm")}<b>${esc(w.name)}</b>${k===me?`<span class="tag me">あなた</span>`:""}</div>${beadsHTML(l,{marks:true})}</div>`; }).join("");
+  return rows?`<div class="card"><h2>📿 じぶんのつなぎ</h2><p class="muted" style="margin:0 0 6px">見えたもの（👀）と、描いたもの。横にスクロールできます</p>${rows}</div>`:"";
+}
 function albumHTML(chains, who){
   return `<div class="card"><h2>📒 しりとりアルバム</h2>${chains.map(ch=>chainSumHTML(ch,who,true)).join("")}</div>`;
 }
@@ -558,6 +582,7 @@ const P = (()=>{
     const pts=totalPoints([S.chain]);
     app.innerHTML=`${podiumHTML(ranked(S.players.map((p,i)=>({name:p.name,p:p.p,score:pts[K(i)]||0}))))}
     ${awardsHTML([S.chain],who)}
+    ${myBeadsHTML([S.chain],S.players.map((_,i)=>K(i)),who,null)}
     ${albumHTML([S.chain],who)}
     <button class="btn" id="again">同じメンバーでもう一回</button><div class="gap"></div>
     <button class="btn ghost" id="setup">メンバーを変える</button><div class="gap"></div>
@@ -900,6 +925,7 @@ function vDraw(R){
   const canForce=R.host===me && doneN>=1 && doneN<order.length;
   return { html:`
   ${mine?`<div class="card center"><p class="lead">あなたの絵「${esc(mine.word)}」</p>${picHTML(mine.img,"mid")}</div>`:""}
+  ${mine&&s.round>0?`<div class="card"><p class="lead" style="margin:0 0 4px">📿 あなたのつなぎ</p>${beadsHTML(entriesOf(allChains(R),me),{newest:true})}</div>`:""}
   <div class="card wait"><span class="em">🖍️</span><p>${mine?"みんなが描きおわるのを待ってね":"見ているところです"}</p><p class="muted">${doneN} / ${order.length} 人が描きおわった</p></div>
   <div class="card">${statusListHTML(R,order,p=>doneThisRound(R,p),"✅ 描けた","✏️ 描いてる")}</div>
   ${canForce?`<button class="btn ghost small" id="force">待たずに次へ進む</button><p class="muted center" style="color:#fff">まだの人の分は「おやすみ」になります</p>`:""}`,
@@ -939,6 +965,7 @@ function vFinal(R){
   return { html:`
   ${podiumHTML(r)}
   ${awardsHTML(chains,who)}
+  ${myBeadsHTML(chains,orderOf(s),who,O.pid)}
   ${albumHTML(chains,who)}
   ${host?`<button class="btn" id="again">もう一回あそぶ（ロビーへ）</button>`:`<div class="ctrl-wait">👑${esc(nameOf(R,R.host))}さんが「もう一回」を押すと、ロビーにもどります</div>`}
   <div class="gap"></div><button class="btn ghost small" id="leave">部屋を出る</button>`,
